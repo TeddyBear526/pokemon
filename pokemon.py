@@ -1,4 +1,6 @@
 import random
+
+#List of dictonaries of all pokemon
 pokemons = [
     {
         "pokemon":"Raichu", "typing": "electric", "hp": 60, "speed": 100,
@@ -274,6 +276,7 @@ pokemons = [
     },
 ]
 
+#Lists of dictionaries of all typeing included things
 type_weaknesses = {
      "normal": ["fighting"],
      "fighting": ["fairy", "flying", "psychic"],
@@ -292,7 +295,6 @@ type_weaknesses = {
      "fire": ["water", "ground", "rock"],
      "dark": ["fighting", "bug", "fairy"]
 }
-
 type_resistance = {
      "normal": [],
      "fighting": ["rock", "bug", "dark"],
@@ -311,9 +313,11 @@ type_resistance = {
      "fire": ["bug", "steel", "grass", "ice", "fairy", "fire"],
      "dark": ["ghost", "dark"]
 }
+
 import sys 
 import time
 
+#Slow texting for story feeling
 def slow_print(text, delay = 0.075):
     for char in text:
         sys.stdout.write(char)
@@ -326,6 +330,7 @@ slow_print("It had been about 30minutes and you get to a crossroad one way left 
 slow_print("The right path seems irring with fire")
 slow_print("the other cold like ice")
 
+#choice for what path
 way = input("What road do you choose to face [L/R]: ")
 if way.lower() == "l":
     enemy = pokemons[3] #Lapras
@@ -333,13 +338,14 @@ if way.lower() == "l":
     print(f"The {enemy["typing"]} pokemon")
     print(f"It has {enemy["hp"]} health")
 
-
+    #choice for battleing or not
     battle = input("Do you wish to fight it [y/n]? ")
     if battle .lower() == "n":
         print(f"You panic and flee from the wild {enemy["pokemon"]}")
     else:
         print("You stand your ground to fight the wild pokemon")
 
+    #loop to put up all available pokemon
     while True:
         for i, pokemon in enumerate(pokemons, start=1):
             print(f"{i}. {pokemon["pokemon"]}")
@@ -354,12 +360,17 @@ if way.lower() == "l":
             print(f"It has {your_chosen["hp"]} health")
             break
 
+    #renames the running pokemons hp stat name.
     current_hp = your_chosen["hp"]
     enemy_hp = enemy["hp"]
 
+
+    #1st battleing loop
     while current_hp > 0 and enemy_hp > 0:
 
+        #choosing move for both pokemon
         enemy_move = random.choice(enemy["moves"])
+
         while True:
             for i, move in enumerate(your_chosen["moves"], start=1):
                 print(f"{i}. {move["name"]} {move["damage"]} dmg")
@@ -372,12 +383,15 @@ if way.lower() == "l":
                 break
             print("Invalid move number, try again.")
 
+        #1st speed check
         if enemy["speed"] > your_chosen["speed"] and player_move["priority"] == 0:
+
             print(f"{enemy['pokemon']} uses {enemy_move['name']}")
             types = your_chosen["typing"].split("/")
             weak = any(enemy_move["type"] in type_weaknesses.get(t, []) for t in types)
             resist = any(enemy_move["type"] in type_resistance.get(t, []) for t in types) and not weak
-
+            
+            #resistance and weakness check
             if weak:
                 current_hp -= enemy_move["damage"] *2
                 print(f"Your {your_chosen['pokemon']} takes {enemy_move["damage"]*2} damage! HP left: {current_hp}")
@@ -391,10 +405,13 @@ if way.lower() == "l":
                 current_hp -= enemy_move["damage"]
                 print(f"Your {your_chosen['pokemon']} takes {enemy_move["damage"]} damage! HP left: {current_hp}")
             
+            #checking if your pokemon fainted
             if current_hp <= 0:
                 print(f"Your {your_chosen['pokemon']} fainted!")
-                break
+                slow_print("you sadly don't make it through the day...")
+                exit()
 
+            #Seeing so battle doesn't continoue after explosion
             if enemy_move["name"] == "Explosion":
                 enemy_hp = 0
                 print(f"The enemy {enemy['pokemon']} fainted after using explosion")
@@ -404,6 +421,7 @@ if way.lower() == "l":
             types = enemy["typing"].split("/")
             weak = any(player_move["type"] in type_weaknesses.get(t, []) for t in types)
             resist = any(player_move["type"] in type_resistance.get(t, []) for t in types)
+
             if weak:
                 enemy_hp -= player_move["damage"] *2
                 print(f"The wild {enemy['pokemon']} takes {player_move["damage"]*2} damage, HP left: {enemy_hp}")
@@ -424,7 +442,8 @@ if way.lower() == "l":
             if player_move["name"] == "Explosion":
                 current_hp = 0
                 print(f"your {your_chosen["pokemon"]} fainted after using explosion")
-                break
+                slow_print("you sadly don't make it through the day...")
+                exit()
 
         elif enemy["speed"] < your_chosen["speed"] and enemy_move["priority"] == 0:
             
@@ -432,6 +451,7 @@ if way.lower() == "l":
             types = enemy["typing"].split("/")
             weak = any(player_move["type"] in type_weaknesses.get(t, []) for t in types)
             resist = any(player_move["type"] in type_resistance.get(t, []) for t in types)
+
             if weak:
                 enemy_hp -= player_move["damage"] *2
                 print(f"The wild {enemy['pokemon']} takes {player_move["damage"]*2} damage, HP left: {enemy_hp}")
@@ -448,10 +468,12 @@ if way.lower() == "l":
             if enemy_hp <= 0:
                 print(f"Wild {enemy['pokemon']} fainted!")
                 break
+
             if player_move["name"] == "Explosion":
                 current_hp = 0
                 print(f"your {your_chosen["pokemon"]} fainted after using explosion")
-                break
+                slow_print("you sadly don't make it through the day...")
+                exit()
 
             print(f"{enemy['pokemon']} uses {enemy_move['name']}")
             types = your_chosen["typing"].split("/")
@@ -473,7 +495,9 @@ if way.lower() == "l":
             
             if current_hp <= 0:
                 print(f"Your {your_chosen['pokemon']} fainted!")
-                break
+                slow_print("you sadly don't make it through the day...")
+                exit()
+
             if enemy_move["name"] == "Explosion":
                 enemy_hp = 0
                 print(f"The enemy {enemy['pokemon']} fainted after using explosion")
@@ -506,7 +530,8 @@ if way.lower() == "l":
                 if player_move["name"] == "Explosion":
                     current_hp = 0
                     print(f"your {your_chosen["pokemon"]} fainted after using explosion")
-                    break
+                    slow_print("you sadly don't make it through the day...")
+                    exit()
 
                 print(f"{enemy['pokemon']} uses {enemy_move['name']}")
                 types = your_chosen["typing"].split("/")
@@ -528,7 +553,9 @@ if way.lower() == "l":
                 
                 if current_hp <= 0:
                     print(f"Your {your_chosen['pokemon']} fainted!")
-                    break
+                    slow_print("you sadly don't make it through the day...")
+                    exit()
+
                 if enemy_move["name"] == "Explosion":
                     enemy_hp = 0
                     print(f"The enemy {enemy['pokemon']} fainted after using explosion")
@@ -555,7 +582,9 @@ if way.lower() == "l":
                 
                 if current_hp <= 0:
                     print(f"Your {your_chosen['pokemon']} fainted!")
-                    break
+                    slow_print("you sadly don't make it through the day...")
+                    exit()
+
                 if enemy_move["name"] == "Explosion":
                     enemy_hp = 0
                     print(f"The enemy {enemy['pokemon']} fainted after using explosion")
@@ -584,7 +613,8 @@ if way.lower() == "l":
                 if player_move["name"] == "Explosion":
                     current_hp = 0
                     print(f"your {your_chosen["pokemon"]} fainted after using explosion")
-                    break
+                    slow_print("you sadly don't make it through the day...")
+                    exit()
 
             elif first == 2 and player_move["priority"] == 1:
 
@@ -611,7 +641,9 @@ if way.lower() == "l":
                 if player_move["name"] == "Explosion":
                     current_hp = 0
                     print(f"your {your_chosen["pokemon"]} fainted after using explosion")
-                    break
+                    slow_print("you sadly don't make it through the day...")
+                    exit()
+
                 print(f"{enemy['pokemon']} uses {enemy_move['name']}")
                 types = your_chosen["typing"].split("/")
                 weak = any(enemy_move["type"] in type_weaknesses.get(t, []) for t in types)
@@ -632,11 +664,13 @@ if way.lower() == "l":
                 
                 if current_hp <= 0:
                     print(f"Your {your_chosen['pokemon']} fainted!")
-                    break
+                    slow_print("you sadly don't make it through the day...")
+                    exit()
+
                 if enemy_move["name"] == "Explosion":
                     enemy_hp = 0
                     print(f"The enemy {enemy['pokemon']} fainted after using explosion")
-                break
+                    break
 
             elif first == 1 and enemy_move["priority"] == 1:
 
@@ -660,7 +694,8 @@ if way.lower() == "l":
                 
                 if current_hp <= 0:
                     print(f"Your {your_chosen['pokemon']} fainted!")
-                    break
+                    slow_print("you sadly don't make it through the day...")
+                    exit()
                 if enemy_move["name"] == "Explosion":
                     enemy_hp = 0
                     print(f"The enemy {enemy['pokemon']} fainted after using explosion")
@@ -689,21 +724,24 @@ if way.lower() == "l":
                 if player_move["name"] == "Explosion":
                     current_hp = 0
                     print(f"your {your_chosen["pokemon"]} fainted after using explosion")
-                    break
+                    slow_print("you sadly don't make it through the day...")
+                    exit()
 
 elif way.lower() == "r":
     
-    enemy = pokemons[2] #Arcenine
+    enemy = pokemons[2] #Arcanine
     print(f"You encounter a wild {enemy["pokemon"]}")
     print(f"The {enemy["typing"]} pokemon")
     print(f"It has {enemy["hp"]} health")
 
+    #choice for battleing or not
     battle = input("Do you wish to fight it [y/n]? ")
     if battle .lower() == "n":
         print(f"You panic and flee from the wild {enemy["pokemon"]}")
     else:
         print("You stand your ground to fight the wild pokemon")
 
+    #loop to put up all available pokemon
     while True:
         for i, pokemon in enumerate(pokemons, start=1):
             print(f"{i}. {pokemon["pokemon"]}")
@@ -718,12 +756,16 @@ elif way.lower() == "r":
             print(f"It has {your_chosen["hp"]} health")
             break
 
+    #renames the running pokemons hp stat name
     current_hp = your_chosen["hp"]
     enemy_hp = enemy["hp"]
 
+    #2nd battleing loop
     while current_hp > 0 and enemy_hp > 0:
 
+        #choosing move for both pokemon
         enemy_move = random.choice(enemy["moves"])
+
         while True:
             for i, move in enumerate(your_chosen["moves"], start=1):
                 print(f"{i}. {move["name"]} {move["damage"]} dmg")
@@ -736,12 +778,14 @@ elif way.lower() == "r":
                 break
             print("Invalid move number, try again.")
 
+        #1st speed check
         if enemy["speed"] > your_chosen["speed"] and player_move["priority"] == 0:
             print(f"{enemy['pokemon']} uses {enemy_move['name']}")
             types = your_chosen["typing"].split("/")
             weak = any(enemy_move["type"] in type_weaknesses.get(t, []) for t in types)
             resist = any(enemy_move["type"] in type_resistance.get(t, []) for t in types) and not weak
-
+            
+            #resistance and weakness check
             if weak:
                 current_hp -= enemy_move["damage"] *2
                 print(f"Your {your_chosen['pokemon']} takes {enemy_move["damage"]*2} damage! HP left: {current_hp}")
@@ -755,10 +799,13 @@ elif way.lower() == "r":
                 current_hp -= enemy_move["damage"]
                 print(f"Your {your_chosen['pokemon']} takes {enemy_move["damage"]} damage! HP left: {current_hp}")
             
+            #checking if your pokemon fainted
             if current_hp <= 0:
                 print(f"Your {your_chosen['pokemon']} fainted!")
-                break
+                slow_print("you sadly don't make it through the day...")
+                exit()
 
+            #Seeing so battle doesn't continoue after explosion
             if enemy_move["name"] == "Explosion":
                 enemy_hp = 0
                 print(f"The enemy {enemy['pokemon']} fainted after using explosion")
@@ -788,14 +835,17 @@ elif way.lower() == "r":
             if player_move["name"] == "Explosion":
                 current_hp = 0
                 print(f"your {your_chosen["pokemon"]} fainted after using explosion")
-                break
+                slow_print("you sadly don't make it through the day...")
+                exit()
 
+        #2nd speed check
         elif enemy["speed"] < your_chosen["speed"] and enemy_move["priority"] == 0:
             
             print(f"Your {your_chosen["pokemon"]} uses {player_move["name"]}")
             types = enemy["typing"].split("/")
             weak = any(player_move["type"] in type_weaknesses.get(t, []) for t in types)
             resist = any(player_move["type"] in type_resistance.get(t, []) for t in types)
+            #resistance and weakness check
             if weak:
                 enemy_hp -= player_move["damage"] *2
                 print(f"The wild {enemy['pokemon']} takes {player_move["damage"]*2} damage, HP left: {enemy_hp}")
@@ -815,13 +865,15 @@ elif way.lower() == "r":
             if player_move["name"] == "Explosion":
                 current_hp = 0
                 print(f"your {your_chosen["pokemon"]} fainted after using explosion")
-                break
+                slow_print("you sadly don't make it through the day...")
+                exit()
 
             print(f"{enemy['pokemon']} uses {enemy_move['name']}")
             types = your_chosen["typing"].split("/")
             weak = any(enemy_move["type"] in type_weaknesses.get(t, []) for t in types)
             resist = any(enemy_move["type"] in type_resistance.get(t, []) for t in types) and not weak
 
+            #resistance and weakness check
             if weak:
                 current_hp -= enemy_move["damage"] *2
                 print(f"Your {your_chosen['pokemon']} takes {enemy_move["damage"]*2} damage! HP left: {current_hp}")
@@ -835,9 +887,12 @@ elif way.lower() == "r":
                 current_hp -= enemy_move["damage"]
             print(f"Your {your_chosen['pokemon']} takes {enemy_move["damage"]} damage! HP left: {current_hp}")
             
+            #checking if your pokemon fainted
             if current_hp <= 0:
                 print(f"Your {your_chosen['pokemon']} fainted!")
-                break
+                slow_print("you sadly don't make it through the day...")
+                exit()
+            #Seeing so battle doesn't continoue after explosion
             if enemy_move["name"] == "Explosion":
                 enemy_hp = 0
                 print(f"The enemy {enemy['pokemon']} fainted after using explosion")
@@ -851,6 +906,7 @@ elif way.lower() == "r":
                 types = enemy["typing"].split("/")
                 weak = any(player_move["type"] in type_weaknesses.get(t, []) for t in types)
                 resist = any(player_move["type"] in type_resistance.get(t, []) for t in types)
+                
                 if weak:
                     enemy_hp -= player_move["damage"] *2
                     print(f"The wild {enemy['pokemon']} takes {player_move["damage"]*2} damage, HP left: {enemy_hp}")
@@ -870,7 +926,8 @@ elif way.lower() == "r":
                 if player_move["name"] == "Explosion":
                     current_hp = 0
                     print(f"your {your_chosen["pokemon"]} fainted after using explosion")
-                    break
+                    slow_print("you sadly don't make it through the day...")
+                    exit()
 
                 print(f"{enemy['pokemon']} uses {enemy_move['name']}")
                 types = your_chosen["typing"].split("/")
@@ -892,7 +949,8 @@ elif way.lower() == "r":
                 
                 if current_hp <= 0:
                     print(f"Your {your_chosen['pokemon']} fainted!")
-                    break
+                    slow_print("you sadly don't make it through the day...")
+                    exit()
                 if enemy_move["name"] == "Explosion":
                     enemy_hp = 0
                     print(f"The enemy {enemy['pokemon']} fainted after using explosion")
@@ -919,7 +977,8 @@ elif way.lower() == "r":
                 
                 if current_hp <= 0:
                     print(f"Your {your_chosen['pokemon']} fainted!")
-                    break
+                    slow_print("you sadly don't make it through the day...")
+                    exit()
                 if enemy_move["name"] == "Explosion":
                     enemy_hp = 0
                     print(f"The enemy {enemy['pokemon']} fainted after using explosion")
@@ -948,7 +1007,8 @@ elif way.lower() == "r":
                 if player_move["name"] == "Explosion":
                     current_hp = 0
                     print(f"your {your_chosen["pokemon"]} fainted after using explosion")
-                    break
+                    slow_print("you sadly don't make it through the day...")
+                    exit()
 
             elif first == 2 and player_move["priority"] == 1:
 
@@ -975,7 +1035,9 @@ elif way.lower() == "r":
                 if player_move["name"] == "Explosion":
                     current_hp = 0
                     print(f"your {your_chosen["pokemon"]} fainted after using explosion")
-                    break
+                    slow_print("you sadly don't make it through the day...")
+                    exit()
+
                 print(f"{enemy['pokemon']} uses {enemy_move['name']}")
                 types = your_chosen["typing"].split("/")
                 weak = any(enemy_move["type"] in type_weaknesses.get(t, []) for t in types)
@@ -996,11 +1058,12 @@ elif way.lower() == "r":
                 
                 if current_hp <= 0:
                     print(f"Your {your_chosen['pokemon']} fainted!")
-                    break
+                    slow_print("you sadly don't make it through the day...")
+                    exit()
                 if enemy_move["name"] == "Explosion":
                     enemy_hp = 0
                     print(f"The enemy {enemy['pokemon']} fainted after using explosion")
-                break
+                    break
 
             elif first == 1 and enemy_move["priority"] == 1:
 
@@ -1024,7 +1087,8 @@ elif way.lower() == "r":
                 
                 if current_hp <= 0:
                     print(f"Your {your_chosen['pokemon']} fainted!")
-                    break
+                    slow_print("you sadly don't make it through the day...")
+                    exit()
                 if enemy_move["name"] == "Explosion":
                     enemy_hp = 0
                     print(f"The enemy {enemy['pokemon']} fainted after using explosion")
@@ -1053,4 +1117,5 @@ elif way.lower() == "r":
                 if player_move["name"] == "Explosion":
                     current_hp = 0
                     print(f"your {your_chosen["pokemon"]} fainted after using explosion")
-                    break
+                    slow_print("you sadly don't make it through the day...")
+                    exit()
